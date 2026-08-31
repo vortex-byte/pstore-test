@@ -21,6 +21,18 @@
 
       <form @submit.prevent="handleCheckout" class="space-y-4">
         <div class="space-y-1.5">
+          <UiLabel for="buyerName">Nama Anda *</UiLabel>
+          <UiInput
+            id="buyerName"
+            v-model="form.buyerName"
+            type="text"
+            required
+            :disabled="submitting"
+            placeholder="Nama Lengkap"
+          />
+        </div>
+
+        <div class="space-y-1.5">
           <UiLabel for="buyerEmail">Email Anda *</UiLabel>
           <UiInput
             id="buyerEmail"
@@ -110,6 +122,7 @@ const errorMessage = ref('');
 const idempotencyKey = ref<string>('');
 
 const form = ref({
+  buyerName: '',
   buyerEmail: '',
   buyerPhone: '',
   paymentMethod: '',
@@ -169,6 +182,7 @@ const handleCheckout = async () => {
         productId: props.product.id,
         quantity,
         paymentMethod: form.value.paymentMethod,
+        buyerName: form.value.buyerName,
         buyerEmail: form.value.buyerEmail,
         buyerPhone: form.value.buyerPhone,
       },

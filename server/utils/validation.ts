@@ -14,6 +14,7 @@ export const checkoutSchema = z.object({
   productId: z.number().int().positive('ID Produk tidak valid'),
   quantity: z.number().int().positive('Jumlah pesanan minimal 1').default(1),
   paymentMethod: z.string().min(1, 'Metode pembayaran wajib dipilih'),
+  buyerName: z.string().min(1, 'Nama pembeli wajib diisi').max(100, 'Nama pembeli maksimal 100 karakter'),
   buyerEmail: z.email('Format email pembeli tidak valid'),
   buyerPhone: z.string().min(8, 'Nomor HP pembeli minimal 8 karakter').max(30, 'Nomor HP pembeli maksimal 30 karakter'),
 });

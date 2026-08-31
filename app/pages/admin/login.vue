@@ -47,8 +47,6 @@ const form = ref({
 const loading = ref(false);
 const errorMessage = ref('');
 
-console.log('login page');
-
 const handleLogin = async () => {
   loading.value = true;
   errorMessage.value = '';

@@ -134,6 +134,9 @@ onMounted(() => {
   timer = setInterval(() => {
     if (invoice.value && invoice.value.status === 'UNPAID') {
       refresh();
+    } else if (timer) {
+      clearInterval(timer);
+      timer = null;
     }
   }, 5000);
 });

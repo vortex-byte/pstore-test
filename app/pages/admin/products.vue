@@ -40,7 +40,7 @@
               <UiButton variant="outline" size="sm" @click="openEditModal(product)">
                 Ubah
               </UiButton>
-              <UiButton variant="destructive" size="sm" @click="deleteProduct(product.id)">
+              <UiButton variant="destructive" size="sm" @click="promptDeleteProduct(product.id)">
                 Hapus
               </UiButton>
             </UiTableCell>
@@ -51,6 +51,30 @@
         </UiTableBody>
       </UiTable>
     </UiCard>
+
+    <!-- Delete Confirmation Dialog -->
+    <UiDialog :open="isDeleteModalOpen" @update:open="(val) => !val && (isDeleteModalOpen = false)">
+      <UiDialogContent class="sm:max-w-md">
+        <UiDialogHeader>
+          <UiDialogTitle>Konfirmasi Hapus</UiDialogTitle>
+          <UiDialogDescription>
+            Apakah Anda yakin ingin menghapus produk ini? Tindakan ini tidak dapat dibatalkan.
+          </UiDialogDescription>
+        </UiDialogHeader>
+        <div v-if="deleteError" class="p-2.5 bg-destructive/10 text-destructive rounded text-sm">
+          {{ deleteError }}
+        </div>
+        <UiDialogFooter class="pt-2">
+          <UiButton type="button" variant="outline" @click="isDeleteModalOpen = false">
+            Batal
+          </UiButton>
+
+          <UiButton variant="destructive" :disabled="deleting" @click="confirmDeleteProduct">
+            {{ deleting ? 'Menghapus...' : 'Ya, Hapus' }}
+          </UiButton>
+        </UiDialogFooter>
+      </UiDialogContent>
+    </UiDialog>
 
     <!-- Product Dialog (Add/Edit) -->
     <UiDialog :open="isModalOpen" @update:open="(val) => !val && (isModalOpen = false)">
@@ -130,6 +154,11 @@ const editingId = ref<number | null>(null);
 const submitting = ref(false);
 const modalError = ref('');
 
+const isDeleteModalOpen = ref(false);
+const deletingId = ref<number | null>(null);
+const deleting = ref(false);
+const deleteError = ref('');
+
 const form = ref({
   sku: '',
   name: '',
@@ -184,14 +213,25 @@ const saveProduct = async () => {
   }
 };
 
-const deleteProduct = async (id: number) => {
-  if (!confirm('Apakah Anda yakin ingin menghapus produk ini?')) return;
+const promptDeleteProduct = (id: number) => {
+  deletingId.value = id;
+  deleteError.value = '';
+  isDeleteModalOpen.value = true;
+};
+
+const confirmDeleteProduct = async () => {
+  if (!deletingId.value) return;
+  deleting.value = true;
+  deleteError.value = '';
   try {
-    await $fetch<ApiResponse<null>>(`/api/admin/products/${id}`, { method: 'DELETE' });
+    await $fetch<ApiResponse<null>>(`/api/admin/products/${deletingId.value}`, { method: 'DELETE' });
+    isDeleteModalOpen.value = false;
     refresh();
   } catch (err: unknown) {
     const fetchErr = err as { data?: { statusMessage?: string } };
-    alert(fetchErr.data?.statusMessage || 'Gagal menghapus produk');
+    deleteError.value = fetchErr.data?.statusMessage || 'Gagal menghapus produk';
+  } finally {
+    deleting.value = false;
   }
 };
 </script>

@@ -1,4 +1,4 @@
-import { mysqlTable, int, varchar, text, char, mysqlEnum, timestamp, longtext } from 'drizzle-orm/mysql-core';
+import { mysqlTable, int, varchar, text, char, mysqlEnum, timestamp, longtext, index } from 'drizzle-orm/mysql-core';
 import { sql } from 'drizzle-orm';
 
 export const products = mysqlTable('products', {
@@ -26,7 +26,10 @@ export const invoices = mysqlTable('invoices', {
   status: invoiceStatusEnum.default('UNPAID').notNull(),
   createdAt: timestamp('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
   updatedAt: timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`).onUpdateNow().notNull(),
-});
+}, (table) => [
+  index('idx_invoices_product_id').on(table.productId),
+  index('idx_invoices_status').on(table.status),
+]);
 
 export const paymentStatusEnum = mysqlEnum('payment_status', ['UNPAID', 'PAID', 'EXPIRED', 'FAILED']);
 
@@ -43,7 +46,10 @@ export const transactions = mysqlTable('transactions', {
   paidAt: timestamp('paid_at'),
   createdAt: timestamp('created_at').default(sql`CURRENT_TIMESTAMP`).notNull(),
   updatedAt: timestamp('updated_at').default(sql`CURRENT_TIMESTAMP`).onUpdateNow().notNull(),
-});
+}, (table) => [
+  index('idx_transactions_invoice_id').on(table.invoiceId),
+  index('idx_transactions_tripay_ref').on(table.tripayReference),
+]);
 
 export type Product = typeof products.$inferSelect;
 export type NewProduct = typeof products.$inferInsert;

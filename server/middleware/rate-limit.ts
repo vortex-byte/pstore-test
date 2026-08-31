@@ -1,4 +1,4 @@
-import { getHeader, setResponseHeaders, createError } from 'h3';
+import { getRequestIP, setResponseHeaders, createError } from 'h3';
 import { redis, ensureRedisConnected } from '../utils/redis';
 import { logger } from '../utils/logger';
 
@@ -26,8 +26,7 @@ export default defineEventHandler(async (event) => {
   const isConnected = await ensureRedisConnected();
   if (!isConnected) return;
 
-  const forwardedFor = getHeader(event, 'x-forwarded-for');
-  const ip = forwardedFor ? forwardedFor.split(',')[0].trim() : '127.0.0.1';
+  const ip = getRequestIP(event, { xForwardedFor: true }) || '127.0.0.1';
 
   const config = getRateLimitConfig(path);
   const redisKey = `ratelimit:${ip}:${path}`;

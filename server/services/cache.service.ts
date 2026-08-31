@@ -38,10 +38,18 @@ export class CacheService {
     if (!isConnected) return;
 
     try {
-      const keys = await redis.keys(pattern);
-      if (keys.length > 0) {
-        await redis.del(...keys);
-        logger.info('Invalidated cache keys by pattern', { pattern, count: keys.length });
+      let count = 0;
+      const stream = redis.scanStream({ match: pattern, count: 100 });
+
+      for await (const resultKeys of stream) {
+        if (resultKeys.length > 0) {
+          await redis.del(...(resultKeys as string[]));
+          count += resultKeys.length;
+        }
+      }
+
+      if (count > 0) {
+        logger.info('Invalidated cache keys by pattern via SCAN stream', { pattern, count });
       }
     } catch (error: unknown) {
       const errMessage = error instanceof Error ? error.message : 'Unknown error';

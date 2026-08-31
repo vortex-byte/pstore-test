@@ -1,8 +1,8 @@
-import { getHeader, createError } from 'h3';
+import { getRequestURL, getHeader, createError, getCookie } from 'h3';
 import { verifyAdminToken } from '../utils/jwt';
 
 export default defineEventHandler((event) => {
-  const requestPath = event.path;
+  const requestPath = getRequestURL(event).pathname;
 
   if (
     !requestPath.startsWith('/api/admin') ||

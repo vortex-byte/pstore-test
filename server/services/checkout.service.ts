@@ -1,3 +1,4 @@
+import crypto from 'crypto';
 import { uuidv7 } from 'uuidv7';
 import { db } from '../database/client';
 import { productRepository } from '../repositories/product.repository';
@@ -11,6 +12,7 @@ export interface CheckoutRequest {
   productId: number;
   quantity: number;
   paymentMethod: string;
+  buyerName: string;
   buyerEmail: string;
   buyerPhone: string;
 }
@@ -25,9 +27,23 @@ export class CheckoutService {
     const quantity = request.quantity || 1;
     const totalAmount = product.price * quantity;
     const invoiceUuid = uuidv7();
-    const merchantRef = `INV-${Date.now()}-${Math.floor(1000 + Math.random() * 9000)}`;
+    const randomSuffix = crypto.randomBytes(4).toString('hex').toUpperCase();
+    const merchantRef = `INV-${Date.now()}-${randomSuffix}`;
 
     logger.info('Starting checkout transaction', { merchantRef, productId: product.id });
+
+    const tripayData = await tripayService.createTransaction({
+      merchantRef,
+      amount: totalAmount,
+      paymentMethod: request.paymentMethod,
+      productSku: product.sku,
+      productName: product.name,
+      productPrice: product.price,
+      quantity,
+      buyerName: request.buyerName,
+      buyerEmail: request.buyerEmail,
+      buyerPhone: request.buyerPhone,
+    });
 
     return await db.transaction(async (tx) => {
       const invoice = await invoiceRepository.create(
@@ -43,18 +59,6 @@ export class CheckoutService {
         },
         tx
       );
-
-      const tripayData = await tripayService.createTransaction({
-        merchantRef,
-        amount: totalAmount,
-        paymentMethod: request.paymentMethod,
-        productName: product.name,
-        productPrice: product.price,
-        quantity,
-        buyerName: request.buyerEmail.split('@')[0],
-        buyerEmail: request.buyerEmail,
-        buyerPhone: request.buyerPhone,
-      });
 
       await transactionRepository.create(
         {
@@ -93,6 +97,11 @@ export class CheckoutService {
       if (!invoice) {
         logger.error('Invoice not found for callback', { merchant_ref });
         throw new Error('Invoice not found');
+      }
+
+      if (invoice.status === 'PAID') {
+        logger.info('Invoice is already PAID, ignoring callback', { merchant_ref, status });
+        return;
       }
 
       const transaction = await transactionRepository.findByInvoiceId(invoice.id, tx);

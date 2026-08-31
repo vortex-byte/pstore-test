@@ -7,6 +7,7 @@ export interface CreateTransactionPayload {
   merchantRef: string;
   amount: number;
   paymentMethod: string;
+  productSku: string;
   productName: string;
   productPrice: number;
   quantity: number;
@@ -41,6 +42,9 @@ export class TripayService {
   }
 
   generateSignature(merchantRef: string, amount: number): string {
+    if (!this.privateKey || !this.merchantCode) {
+      throw new Error('TriPay Private Key or Merchant Code not yet configured');
+    }
     return crypto
       .createHmac('sha256', this.privateKey)
       .update(this.merchantCode + merchantRef + amount)
@@ -48,6 +52,9 @@ export class TripayService {
   }
 
   verifyCallbackSignature(rawBody: string, signature: string): boolean {
+    if (!this.privateKey || !signature) {
+      return false;
+    }
     const computedSignature = crypto
       .createHmac('sha256', this.privateKey)
       .update(rawBody)
@@ -103,7 +110,7 @@ export class TripayService {
       customer_phone: payload.buyerPhone,
       order_items: [
         {
-          sku: 'PROD',
+          sku: payload.productSku,
           name: payload.productName,
           price: payload.productPrice,
           quantity: payload.quantity,

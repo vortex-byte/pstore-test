@@ -39,6 +39,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<CheckoutRes
         productId: validatedBody.productId,
         quantity: validatedBody.quantity,
         paymentMethod: validatedBody.paymentMethod,
+        buyerName: validatedBody.buyerName,
         buyerEmail: validatedBody.buyerEmail,
         buyerPhone: validatedBody.buyerPhone,
       });
@@ -53,11 +54,12 @@ export default defineEventHandler(async (event): Promise<ApiResponse<CheckoutRes
     if (idempotencyKey) {
       await idempotencyService.releaseLock(idempotencyKey);
     }
-    const errMessage = error instanceof Error ? error.message : 'Gagal memproses checkout';
-    const statusCode = (error as { statusCode?: number }).statusCode || 500;
+    const isH3Error = typeof error === 'object' && error !== null && 'statusCode' in error;
+    const statusCode = isH3Error ? (error as { statusCode: number }).statusCode : 500;
+    const errMessage = isH3Error || error instanceof Error ? (error as Error).message : 'Gagal memproses checkout';
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      statusMessage: statusCode === 500 ? 'Gagal memproses checkout. Silakan coba beberapa saat lagi.' : errMessage,
     });
   }
 });
