@@ -53,6 +53,7 @@ export class CheckoutService {
           productId: product.id,
           quantity,
           amount: totalAmount,
+          buyerName: request.buyerName,
           buyerEmail: request.buyerEmail,
           buyerPhone: request.buyerPhone,
           status: 'UNPAID',

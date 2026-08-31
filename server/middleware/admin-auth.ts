@@ -21,7 +21,7 @@ export default defineEventHandler((event) => {
   if (!token) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorized: Admin authentication token required',
+      message: 'Unauthorized: Admin authentication token required',
     });
   }
 
@@ -29,7 +29,7 @@ export default defineEventHandler((event) => {
   if (!payload) {
     throw createError({
       statusCode: 401,
-      statusMessage: 'Unauthorized: Invalid or expired admin token',
+      message: 'Unauthorized: Invalid or expired admin token',
     });
   }
 

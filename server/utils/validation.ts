@@ -50,7 +50,7 @@ export function validateBody<T>(schema: z.ZodType<T>, data: unknown): T {
     const firstError = result.error.issues[0]?.message || 'Input data tidak valid';
     throw createError({
       statusCode: 400,
-      statusMessage: firstError,
+      message: firstError,
     });
   }
   return result.data;

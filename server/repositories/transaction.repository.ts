@@ -64,6 +64,7 @@ export class TransactionRepository {
         merchantRef: invoices.merchantRef,
         amount: invoices.amount,
         quantity: invoices.quantity,
+        buyerName: invoices.buyerName,
         buyerEmail: invoices.buyerEmail,
         buyerPhone: invoices.buyerPhone,
         invoiceStatus: invoices.status,

@@ -17,39 +17,45 @@
       {{ error.statusText || 'Gagal memuat daftar produk' }}
     </div>
 
-    <UiCard v-else class="overflow-hidden px-2">
-      <UiTable>
-        <UiTableHeader>
-          <UiTableRow>
-            <UiTableHead>ID</UiTableHead>
-            <UiTableHead>SKU</UiTableHead>
-            <UiTableHead>Nama Produk</UiTableHead>
-            <UiTableHead>Harga</UiTableHead>
-            <UiTableHead class="text-right">Aksi</UiTableHead>
-          </UiTableRow>
-        </UiTableHeader>
-        <UiTableBody>
-          <UiTableRow v-for="product in products" :key="product.id">
-            <UiTableCell class="font-mono text-muted-foreground">#{{ product.id }}</UiTableCell>
-            <UiTableCell class="font-mono font-medium text-foreground">{{ product.sku }}</UiTableCell>
-            <UiTableCell class="font-semibold text-foreground">{{ product.name }}</UiTableCell>
-            <UiTableCell class="font-semibold text-foreground">
-              Rp {{ product.price.toLocaleString('id-ID') }}
-            </UiTableCell>
-            <UiTableCell class="text-right space-x-2">
-              <UiButton variant="outline" size="sm" @click="openEditModal(product)">
-                Ubah
-              </UiButton>
-              <UiButton variant="destructive" size="sm" @click="promptDeleteProduct(product.id)">
-                Hapus
-              </UiButton>
-            </UiTableCell>
-          </UiTableRow>
-          <UiTableEmpty v-if="products.length === 0" :colspan="5">
-            Belum ada produk terdaftar.
-          </UiTableEmpty>
-        </UiTableBody>
-      </UiTable>
+    <UiCard v-else class="rounded overflow-hidden p-2">
+      <div class="overflow-x-auto">
+        <UiTable>
+          <UiTableHeader>
+            <UiTableRow>
+              <UiTableHead class="w-16 whitespace-nowrap">ID</UiTableHead>
+              <UiTableHead class="w-32 whitespace-nowrap">SKU</UiTableHead>
+              <UiTableHead class="min-w-[200px]">Nama Produk</UiTableHead>
+              <UiTableHead class="w-36 whitespace-nowrap">Harga</UiTableHead>
+              <UiTableHead class="text-right w-36 whitespace-nowrap">Aksi</UiTableHead>
+            </UiTableRow>
+          </UiTableHeader>
+          <UiTableBody>
+            <UiTableRow v-for="product in products" :key="product.id">
+              <UiTableCell class="font-mono text-muted-foreground whitespace-nowrap">#{{ product.id }}</UiTableCell>
+              <UiTableCell class="font-mono font-medium text-foreground max-w-[150px] truncate" :title="product.sku">
+                {{ product.sku }}
+              </UiTableCell>
+              <UiTableCell class="font-semibold text-foreground max-w-[300px] break-words">
+                {{ product.name }}
+              </UiTableCell>
+              <UiTableCell class="font-semibold text-foreground whitespace-nowrap">
+                Rp {{ product.price.toLocaleString('id-ID') }}
+              </UiTableCell>
+              <UiTableCell class="text-right space-x-2 whitespace-nowrap">
+                <UiButton variant="outline" size="sm" @click="openEditModal(product)">
+                  Ubah
+                </UiButton>
+                <UiButton variant="destructive" size="sm" @click="promptDeleteProduct(product.id)">
+                  Hapus
+                </UiButton>
+              </UiTableCell>
+            </UiTableRow>
+            <UiTableEmpty v-if="products.length === 0" :colspan="5">
+              Belum ada produk terdaftar.
+            </UiTableEmpty>
+          </UiTableBody>
+        </UiTable>
+      </div>
     </UiCard>
 
     <!-- Delete Confirmation Dialog -->

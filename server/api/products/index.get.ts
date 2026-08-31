@@ -7,10 +7,10 @@ export default defineEventHandler(async (): Promise<ApiResponse<Product[]>> => {
     const products = await productService.getAllProducts();
     return { success: true, data: products };
   } catch (error: unknown) {
-    const errMessage = error instanceof Error ? error.message : 'Internal Server Error';
+    const errMessage = error instanceof Error ? error.message : 'Gagal mengambil data produk';
     throw createError({
       statusCode: 500,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

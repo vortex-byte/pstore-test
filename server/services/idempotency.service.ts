@@ -3,14 +3,14 @@ import { redis, ensureRedisConnected } from '../utils/redis';
 import { logger } from '../utils/logger';
 import type { CheckoutResult } from '../types/api';
 
-const LOCK_TTL_SECONDS = 30; // Safety timeout for locks
-const RESULT_TTL_SECONDS = 86400; // 24 hours result caching
+const LOCK_TTL_SECONDS = 30;
+const RESULT_TTL_SECONDS = 86400;
 
 export type IdempotencyState = 'LOCKED' | 'COMPLETED' | 'NEW';
 
 export class IdempotencyService {
   generateFallbackKey(buyerEmail: string, productId: number, quantity: number, paymentMethod: string): string {
-    const windowMinute = Math.floor(Date.now() / 10000); // 10s sliding window fallback
+    const windowMinute = Math.floor(Date.now() / 10000);
     const raw = `${buyerEmail}:${productId}:${quantity}:${paymentMethod}:${windowMinute}`;
     return crypto.createHash('sha256').update(raw).digest('hex');
   }
@@ -25,14 +25,12 @@ export class IdempotencyService {
     const resultKey = `idempotency:result:${key}`;
 
     try {
-      // 1. Check if result already cached
       const cached = await redis.get(resultKey);
       if (cached) {
         logger.info('Idempotency result cache HIT', { key });
         return { state: 'COMPLETED', cachedResult: JSON.parse(cached) as CheckoutResult };
       }
 
-      // 2. Try to acquire 30s distributed lock
       const acquired = await redis.set(lockKey, 'PROCESSING', 'EX', LOCK_TTL_SECONDS, 'NX');
       if (!acquired) {
         logger.warn('Idempotency lock currently held by another in-flight request', { key });

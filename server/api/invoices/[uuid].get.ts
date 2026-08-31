@@ -12,7 +12,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<InvoiceDeta
     const statusCode = (error as { statusCode?: number }).statusCode || 404;
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

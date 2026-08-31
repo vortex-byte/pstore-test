@@ -30,7 +30,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<CheckoutRes
     if (state === 'LOCKED') {
       throw createError({
         statusCode: 409,
-        statusMessage: 'Pesanan sedang diproses. Mohon tunggu beberapa saat...',
+        message: 'Pesanan sedang diproses. Mohon tunggu beberapa saat...',
       });
     }
 
@@ -57,9 +57,10 @@ export default defineEventHandler(async (event): Promise<ApiResponse<CheckoutRes
     const isH3Error = typeof error === 'object' && error !== null && 'statusCode' in error;
     const statusCode = isH3Error ? (error as { statusCode: number }).statusCode : 500;
     const errMessage = isH3Error || error instanceof Error ? (error as Error).message : 'Gagal memproses checkout';
+    const finalMsg = statusCode === 500 ? 'Gagal memproses checkout. Silakan coba beberapa saat lagi.' : errMessage;
     throw createError({
       statusCode,
-      statusMessage: statusCode === 500 ? 'Gagal memproses checkout. Silakan coba beberapa saat lagi.' : errMessage,
+      message: finalMsg,
     });
   }
 });

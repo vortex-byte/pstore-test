@@ -23,7 +23,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<{ token: st
     const statusCode = (error as { statusCode?: number }).statusCode || 401;
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

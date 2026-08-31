@@ -8,6 +8,13 @@
       "when": 1788164386186,
       "tag": "0000_crazy_electro",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "5",
+      "when": 1788186858421,
+      "tag": "0001_bright_wraith",
+      "breakpoints": true
     }
   ]
 }

@@ -15,7 +15,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<Product>> =
     const statusCode = (error as { statusCode?: number }).statusCode || 400;
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

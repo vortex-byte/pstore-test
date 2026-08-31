@@ -53,7 +53,7 @@ export default defineEventHandler(async (event) => {
       logger.warn('Rate limit exceeded', { ip, path, count: currentCount });
       throw createError({
         statusCode: 429,
-        statusMessage: 'Terlalu banyak permintaan (Rate Limit Exceeded). Silakan coba lagi nanti.',
+        message: 'Terlalu banyak permintaan (Rate Limit Exceeded). Silakan coba lagi nanti.',
       });
     }
   } catch (error: unknown) {

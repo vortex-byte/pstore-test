@@ -10,7 +10,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<null>> => {
     if (!signature) {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Signature header missing',
+        message: 'Signature header missing',
       });
     }
 
@@ -20,7 +20,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<null>> => {
     } catch {
       throw createError({
         statusCode: 400,
-        statusMessage: 'Invalid JSON payload',
+        message: 'Invalid JSON payload',
       });
     }
 
@@ -31,7 +31,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<null>> => {
     const statusCode = (error as { statusCode?: number }).statusCode || 400;
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

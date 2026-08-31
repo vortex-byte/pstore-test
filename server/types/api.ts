@@ -65,6 +65,7 @@ export interface TransactionHistoryItem {
   merchantRef: string;
   amount: number;
   quantity: number;
+  buyerName: string;
   buyerEmail: string;
   buyerPhone: string;
   invoiceStatus: 'UNPAID' | 'PAID' | 'EXPIRED' | 'FAILED';

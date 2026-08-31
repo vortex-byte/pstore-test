@@ -9,7 +9,7 @@ export default defineEventHandler(async (): Promise<ApiResponse<TripayPaymentCha
     const errMessage = error instanceof Error ? error.message : 'Gagal mengambil metode pembayaran';
     throw createError({
       statusCode: 500,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

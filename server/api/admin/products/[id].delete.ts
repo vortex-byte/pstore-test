@@ -12,7 +12,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<null>> => {
     const statusCode = (error as { statusCode?: number }).statusCode || 400;
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

@@ -14,7 +14,7 @@ export default defineEventHandler(async (event): Promise<ApiResponse<Product>> =
     const errMessage = isH3Error || error instanceof Error ? (error as Error).message : 'Produk tidak ditemukan';
     throw createError({
       statusCode,
-      statusMessage: errMessage,
+      message: errMessage,
     });
   }
 });

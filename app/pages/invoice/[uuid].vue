@@ -69,7 +69,11 @@
       <div class="p-6 space-y-6">
         <div>
           <h4 class="text-xs font-semibold text-muted-foreground uppercase tracking-wider mb-3">Detail Pembeli</h4>
-          <div class="grid grid-cols-2 gap-4 text-xs">
+          <div class="grid grid-cols-3 gap-4 text-xs">
+            <div>
+              <span class="text-muted-foreground block">Nama:</span>
+              <span class="font-medium text-foreground">{{ invoice.buyerName }}</span>
+            </div>
             <div>
               <span class="text-muted-foreground block">Email:</span>
               <span class="font-medium text-foreground">{{ invoice.buyerEmail }}</span>

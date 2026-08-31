@@ -22,63 +22,40 @@
       <form @submit.prevent="handleCheckout" class="space-y-4">
         <div class="space-y-1.5">
           <UiLabel for="buyerName">Nama Anda *</UiLabel>
-          <UiInput
-            id="buyerName"
-            v-model="form.buyerName"
-            type="text"
-            required
-            :disabled="submitting"
-            placeholder="Nama Lengkap"
-          />
+          <UiInput id="buyerName" v-model="form.buyerName" type="text" required :disabled="submitting"
+            placeholder="Nama Lengkap" />
         </div>
 
         <div class="space-y-1.5">
           <UiLabel for="buyerEmail">Email Anda *</UiLabel>
-          <UiInput
-            id="buyerEmail"
-            v-model="form.buyerEmail"
-            type="email"
-            required
-            :disabled="submitting"
-            placeholder="nama@email.com"
-          />
+          <UiInput id="buyerEmail" v-model="form.buyerEmail" type="email" required :disabled="submitting"
+            placeholder="nama@email.com" />
         </div>
 
         <div class="space-y-1.5">
           <UiLabel for="buyerPhone">Nomor HP *</UiLabel>
-          <UiInput
-            id="buyerPhone"
-            v-model="form.buyerPhone"
-            type="tel"
-            required
-            :disabled="submitting"
-            placeholder="08123456789"
-          />
+          <UiInput id="buyerPhone" v-model="form.buyerPhone" type="tel" required :disabled="submitting"
+            placeholder="08123456789" />
         </div>
 
         <div class="space-y-1.5">
           <UiLabel>Pilih Metode Pembayaran *</UiLabel>
           <div v-if="loadingChannels" class="py-4 text-center text-xs text-muted-foreground">Memuat metode pembayaran...
           </div>
-          <div v-else class="space-y-2 max-h-48 overflow-y-auto px-1">
+          <div v-else class="space-y-2 max-h-48 overflow-y-auto p-1">
             <label v-for="channel in channels" :key="channel.code" :class="[
               'flex items-center justify-between p-3 border rounded-lg text-xs transition',
               submitting ? 'opacity-60 cursor-not-allowed' : 'cursor-pointer',
               form.paymentMethod === channel.code ? 'border-primary bg-accent ring-1 ring-primary' : 'border-border hover:border-muted-foreground/30'
             ]">
               <div class="flex items-center gap-3">
-                <input
-                  type="radio"
-                  name="payment_method"
-                  :value="channel.code"
-                  v-model="form.paymentMethod"
-                  :disabled="submitting"
-                  class="text-primary focus:ring-primary"
-                />
+                <input type="radio" name="payment_method" :value="channel.code" v-model="form.paymentMethod"
+                  :disabled="submitting" class="text-primary focus:ring-primary" />
                 <img v-if="channel.icon_url" :src="channel.icon_url" :alt="channel.name" class="h-5 object-contain" />
                 <span class="font-medium text-foreground">{{ channel.name }}</span>
               </div>
-              <span class="text-muted-foreground text-[11px]">{{ channel.fee_customer?.flat ? `+Rp ${channel.fee_customer.flat}` : '' }}</span>
+              <span class="text-muted-foreground text-[11px]">{{ channel.fee_customer?.flat ? `+Rp
+                ${channel.fee_customer.flat}` : '' }}</span>
             </label>
           </div>
         </div>
@@ -194,7 +171,6 @@ const handleCheckout = async () => {
   } catch (err: unknown) {
     const fetchErr = err as { data?: { statusMessage?: string } };
     errorMessage.value = fetchErr.data?.statusMessage || 'Gagal memproses pesanan';
-    // Generate a fresh key if user explicitly fails and wants to retry
     idempotencyKey.value = uuidv7();
   } finally {
     submitting.value = false;

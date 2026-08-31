@@ -24,7 +24,7 @@ export class InvoiceService {
     };
   }
 
-  async getAllTransactionsForAdmin(): Promise<TransactionHistoryItem[]> {
+  async getAllTransactions(): Promise<TransactionHistoryItem[]> {
     return await transactionRepository.findAllHistory();
   }
 }

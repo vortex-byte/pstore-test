@@ -21,6 +21,7 @@ export const invoices = mysqlTable('invoices', {
   productId: int('product_id').references(() => products.id, { onDelete: 'set null' }),
   quantity: int('quantity').default(1).notNull(),
   amount: int('amount').notNull(),
+  buyerName: varchar('buyer_name', { length: 150 }).notNull(),
   buyerEmail: varchar('buyer_email', { length: 150 }).notNull(),
   buyerPhone: varchar('buyer_phone', { length: 30 }).notNull(),
   status: invoiceStatusEnum.default('UNPAID').notNull(),
